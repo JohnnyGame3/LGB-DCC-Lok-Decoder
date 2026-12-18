@@ -1,48 +1,34 @@
 #include "DCCDecode.h"
 
-bool digital = false;
-
 void setup() 
 {
-  //Serial.begin(115200); // Debug-Ausgabe
-
-  PinStandards(); // Setzt die Pins auf den Standardwert
-
-  if(SERVOS)
-  {
-    SetupServo1(GP9);
-    SetupServo2(GP10);
-  }
-  else
-  {
-    pinMode(GP9, OUTPUT);
-    pinMode(GP10, OUTPUT);
-  }
-
+    PinStandards();     // ALLE Ausgänge sofort auf LOW (auch Servo-Pins)
+    CVSetup();          // CVs aus dem Flash laden
   SetupHBridge();
+    if (SERVOS) ServoSetup();   // startet ohne Impulse, Position kommt aus dem Flash
+    DecoderSetup();
 
-  // Erkennt den Betriebsmodus
-  digital = DigitalErkennen();
-
-  SetupDcc(); // Initialisiere den DCC-Empfänger
+    SetupDcc();         // DCC-Interrupt starten
+    ModusStart();       // Erkennungsfenster Digital/Analog starten
 }
-
-
 
 void loop() 
 { 
-  // Digital steuerung
-  if (digital == true)
-  {
-    DCCPaket();     // Ließt das DCC Paket aus
-    Samftanlauf();  // Steuert die H-Brücke an 
-    Funktion();     // Steuert Funktionen an wie z.B. Licht 
-  }
-  // Analog steuerung
-  else 
-  {
-    AnalogSteuerung();  // Steuert die Ansteuerung von H-Brücke und Licht im Analog-Betrieb
-  }
+    bool gueltig = DCCPaket();      // wartende Pakete abarbeiten (blockiert nie)
+    ModusPruefen(gueltig);
+
+    switch (betriebsmodus)
+    {
+        case MODUS_DIGITAL:
+            SignalTimeoutPruefen();
+            MotorTick();            // Anfahr-/Bremskurve und H-Brücke
+            Funktion();             // Licht, Zusatzfunktionen, Servos
+            break;
+        case MODUS_ANALOG:
+            AnalogSteuerung();
+            break;
+        default:
+            break;                  // Modus noch unbekannt: Motor bleibt aus
+    }
+    ServoTick();
 }
-
-

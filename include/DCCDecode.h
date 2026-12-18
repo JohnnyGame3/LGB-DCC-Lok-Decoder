@@ -5,8 +5,7 @@
 #include "driver/mcpwm.h"
 
 #include "Defines.h"
-
-
+#include "CV.h"
 #include "Analog.h"
 #include "BitErkennung.h"
 #include "Decoder.h"

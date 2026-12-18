@@ -1,62 +1,44 @@
 #include <Arduino.h>
 #include "Analog.h"
 #include "Defines.h"
+#include "CV.h"
+#include "BitErkennung.h"
 #include "OutputVerarbeitung.h"
-#include "driver/mcpwm.h"
 
-// Erkennt ob es mindestens 8 Flanken und gibt entsprechend true oder false zurück
-bool DigitalErkennen()
+Betriebsmodus betriebsmodus = MODUS_UNBEKANNT;
+static unsigned long fensterStart = 0;
+
+void ModusStart()
 {
-    int zaehler;        // Zähler für die anzahl der gezählten Flankene
-    bool neuerZustand;  // bool zum speichen das Aktuellem Zustandes
-    bool letzterZustand;// bool indem der letzte zustand gespeichert wird
-
-    unsigned long startTiem = millis();
-    while(millis() - startTiem < DIGITAL_ERKENNUNGS_ZEIT)   // Prüft 120 ms lang ob Flanken erkannt werden
-    {
-        neuerZustand = digitalRead(DCC_PIN); // Liest den DCC Pin aus 
-
-        if(neuerZustand == !letzterZustand) // Wenn eine neue Flanke erkannt wurde 
-        {
-            zaehler++;                      // Erhöht den Zähler um 1
-            letzterZustand = neuerZustand;  // Speichert den Aktuellen Zustand als Letzten Zustand
-        }
-    }
-    if(zaehler >= ANALOG_MAX_FLANKEN)    // Wenn min Flanken gezählt wurden wird True zurückgegeben 
-    {
-        return true;    // Bei rückgabe von true wird Digial "Aktiviert"
-    }
-    else
-    {
-        return false;   // Wenn Keinen Flanken Erkannt Wurden wird false zurückgegeben und Analog "Aktiviert"
-    }
+    betriebsmodus = MODUS_UNBEKANNT;
+    fensterStart = millis();
+    FlankenAbholen();
 }
 
+// Regeln:
+//  - Ein gültiges DCC-Paket (Prüfsumme stimmt) bedeutet IMMER digital, auch nachträglich.
+//  - Analog gibt es nur, wenn nach DIGITAL_ERKENNUNGS_ZEIT weder Pakete noch ein Digitalsignal da sind
+//    und Analog in CV29 erlaubt ist. Digital -> Analog schaltet sich nie von selbst um
+//    (ein kurzer Kontaktverlust darf die Lok nicht auf Vollgas schicken).
+void ModusPruefen(bool gueltigesPaket)
+{
+    if (gueltigesPaket) { betriebsmodus = MODUS_DIGITAL; return; }
+    if (betriebsmodus != MODUS_UNBEKANNT) return;
+    if (millis() - fensterStart < DIGITAL_ERKENNUNGS_ZEIT) return;
 
-// ======================== REGION: Analog ========================
+    uint32_t flanken = FlankenAbholen();
+    fensterStart = millis();
+    if (flanken >= ANALOG_MAX_FLANKEN) return;                  // Digitalsignal da, nur (noch) nicht lesbar -> weiter warten
+    if (CVLesen(CV_KONFIG) & CV29_ANALOG) betriebsmodus = MODUS_ANALOG;
+}
 
-// Analoge ansteuerung der H-Brücke und Lichter
+// Richtung über die Polarität am DCC-Pin, Motor immer voll durchgeschaltet (Geschwindigkeit = Gleisspannung)
 void AnalogSteuerung()
-{   
-    if(digitalRead(DCC_PIN) != HIGH) // Bei Vorwärtzbetrieb
-    {
-        mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_B, 100.0);
-        mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_A, 0);
-        
-        lichtVorward = false;  
-        F1Schalten(true);
-        //F2Schalten(true); // Steckdose Hinten Ein
-        //F3Schalten(true); // Steckdose Vorne Ein     
-    }
-    else    // Bei Rückwärts Betrieb
-    {    
-        mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_A, 100.0);
-        mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_B, 0);
+{
+    bool vor = (digitalRead(DCC_PIN) == HIGH);
+    if (ANALOG_INVERTIERT) vor = !vor;
 
-        lichtVorward = true;
-        F1Schalten(true);
-        //F2Schalten(true); // Steckdose Hinten Ein
-        //F3Schalten(true); // Steckdose Vorne Ein    
-    }
+    MotorDirekt(100.0f, vor);
+    F1Schalten(true);
     F0Schalten(true);
 }

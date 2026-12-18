@@ -1,144 +1,69 @@
 /*
-Entwickelt Anfang 2025
+Entwickelt Anfang 2025, überarbeitet Dezember 2026
 Für G-Scale Modelle
+
+Lok-Übersicht (Werte sind jetzt nur noch STANDARDWERTE, zur Laufzeit gelten die CVs):
+    AEG E.2:     Adresse 2,  F1 = Steckdose Hinten, F2 = Steckdose Vorne, Vstart 56 %, SERVOS=false, ANALOG_INVERTIERT=true
+    Schöma:      Adresse 61, F1 = Steckdose Hinten,                       Vstart 55 %, SERVOS=false
+    Stainz 4:    Adresse 4,                                               Vstart 54 %
+    Diesellok V51: Adresse 51, F1 = Sound (extern), F2/F3 = Steckdosen,   Vstart 60 %
+    Krokodil:    Adresse 13, F1 = Sound (extern), F2/F3 = Steckdosen,     Vstart 60 %
+    Diesellok D10: Adresse 10, F1 = Zusatzleuchte, F2 = Servo Hinten, F3 = Servo Vorne, Vstart 56 %, SERVOS=true
 */
-#ifndef DEFINES_H    // Falls DEFINES_H nicht definiert ist...
-#define DEFINES_H    // definiere DEFINES_H
+#ifndef DEFINES_H
+#define DEFINES_H
 
 #include <Arduino.h>
 
+// ======================== Standardwerte pro Lok (werden zu CV-Standardwerten) ========================
+const int  LOK_ADRESSE       = 10;     // Standard für CV1
+const int  MIN_PROZENT       = 55;     // Standard für CV2 (Anfahrspannung in % PWM)
+const bool SERVOS            = true;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
+const bool ANALOG_INVERTIERT = false;  // false = bisheriges "if(!=)", true = "if(==)" (AEG E.2)
 
+const uint8_t DECODER_VERSION    = 10;  // CV7  (1.0)
+const uint8_t DECODER_HERSTELLER = 13;  // CV8  (13 = Selbstbau / "public domain" bei der NMRA)
 
-/*
-    AEG E.2:
-        Adresse = 2
-        F1 = Steckdose Hinten
-        F2 = Steckdose Vorne
-        MIN_Prozent = 56
-        SERVOS = false;
-        Analog if(==)
-    Schöma:
-        Adresse = 61
-        F1 = Steckdose Hinten
-        MIN_Prozent = 55
-        SERVOS = false;
-        Analog if(!=)
-    Stainz 4:
-        Adresse = 4
-        MIN_Prozent = 54
-        Analog if(!=)
-    Diesellok V51:
-        Adresse = 51
-        F1 = Sound (Extern SX6)
-        F2 = Steckdose Hinten
-        F3 = Steckdose Vorne
-        MIN_Prozent = 60
-        Analog if(!=)
-    Krokodil
-        Adresse = 13
-        F1 = Sound (Extern SX6)
-        F2 = Steckdose Hinten
-        F3 = Steckdose Vorne
-        MIN_Prozent = 60
-        Analog if(!=)
-    Diesellok D10:
-        Adresse = 10
-        F1 = ZusatzLeuchte
-        F2 = Servo Hinten
-        F3 = Servo Vorne
-        MIN_Prozent = 56
-        SERVOS = true;
-        Analog if(!=)
-*/
+// ======================== Pinout ========================
+//                             // Standard // Funktion
+const int DCC_PIN = 11;        // 11       // DCC Signal Pin   INPUT
+const int IN1_PIN = 12;        // 12       // H-Brücke (Motor 1) Rechtslauf
+const int IN2_PIN = 13;        // 13       // H-Brücke (Motor 1) Linkslauf
 
+const int LV = 5;              // Licht vorne
+const int LH = 6;              // Licht hinten
+const int LZ = 7;              // Licht Zusatz
 
-// Adressen
-const int LOK_ADRESSE = 61;   //Lok-Adresse
+const int ZF1 = 3;             // Zusatzfunktion 1
+const int ZF2 = 4;             // Zusatzfunktion 2
+const int ZF3 = 1;             // Zusatzfunktion 3
+const int ZF4 = 2;             // Zusatzfunktion 4
 
-// Pinout                   // Standard // Funktion
-const int DCC_PIN = 11;      // 11       // DCC Signal Pin   INPUT
-const int IN1_PIN = 12;     // 12       // H-Brücke (Motor 1) Rechtslauf
-const int IN2_PIN = 13;     // 13       // H-Brücke (Motor 1) Linkslauf
+const int GP8  = 8;            // Pin 8  Zusatz
+const int GP9  = 9;            // Pin 9  Zusatz   SERVO 1
+const int GP10 = 10;           // Pin 10 Zusatz   SERVO 2
 
-const int LV = 5;  	        // 5        // Licht vorne  
-const int LH = 6;           // 6        // Licht Hinten 
-const int LZ = 7;           // 7        // Licht Zusatz
+// ======================== Motor ========================
+const int PWM_FREQUENCY       = 20000;  // 20 kHz Motor-PWM
+const unsigned long MOTOR_TICK_MS = 10; // so oft wird die Anfahr-/Bremskurve gerechnet
 
-const int ZF1 = 3;          // 3        // Zusatzfunktion 1
-const int ZF2 = 4;          // 4        // Zusatzfunktion 2
-const int ZF3 = 1;          // 1        // Zusatzfunktion 3
-const int ZF4 = 2;          // 2        // Zusatzfunktion 4
+// ======================== Servos ========================
+const int PWM_FREQUENCY_SERVO = 50;     // 50 Hz -> 20 ms Periode
 
-const int GP8 = 8;  	    // 8        // Pin 8 Zusatz   SERVO 2
-const int GP9 = 9;          // 9        // Pin 9 Zusatz   SERVO 1
-const int GP10 = 10;        // 10       // Pin 10 Zusatz
+// ======================== Schienensystem-Erkennung ========================
+const unsigned long DIGITAL_ERKENNUNGS_ZEIT = 250; // ms nach dem Start, in denen auf gültige DCC-Pakete gewartet wird
+const unsigned long ANALOG_MAX_FLANKEN      = 100; // ab so vielen Flanken im Fenster ist "irgendein Digitalsignal" da -> NICHT analog fahren
 
+// ======================== DCC Bit-Timing (gemessen wird die HIGH-Phase in µs) ========================
+// 1-Bit: nominal 58 µs  (NMRA Decoder: 52..64 µs)
+const uint32_t EINS_BIT_MIN = 48;
+const uint32_t EINS_BIT_MAX = 72;
+// 0-Bit: nominal 100..116 µs, laut NMRA bis 10 000 µs (gedehnte Nullen)
+const uint32_t NULL_BIT_MIN = 90;
+const uint32_t NULL_BIT_MAX = 10000;
 
-// Einstellungen Anfahrts Kurve
-const int ANFAHR_KURVE = 1;              // Schrittweite der Änderung (je größer die Schrittweite, desto schneller die Anpassung) // Kleine Schritte für sanfte Beschleunigung/Verzögerung
-const unsigned long INTERVALL_GESCHWINDIGKEIT = 50;      // bestimmt wie lange es dauert bis die geschwindigkeit um AnfahrKurve steigt (Zeit in Millisekunden) 
-const int MIN_PROZENT = 55;             // Minimaler PWM Wert für die Anfahrtskurve (um den Motor zu starten)
+const uint8_t  PRAEAMBEL_MIN_BITS = 10;  // NMRA: Decoder muss ab 10 Einsen synchronisieren
+const uint8_t  DCC_MAX_BYTES      = 6;   // inkl. Prüfbyte
+const uint8_t  DCC_QUEUE_GROESSE  = 8;   // Pakete, die zwischengespeichert werden können
 
-extern int aktuellerPWMForward;
-extern int aktuellerPWMReverse;
-extern int aktuellesPWMForwardZiel;    // Speichert das vorläufige Forwärts PWM Ziel
-extern int aktuellesPWMReverseZiel;    // Speichert das vorläufige Rückwärts PWM Ziel
-
-extern int zielPWMForward;
-extern int zielPWMReverse;
-extern bool forward;
-
-extern bool digital;
-extern bool lichtVorward;   // bool der die fartrichtung für die lichtschaaltung vorgibt
-
-const int DIGITAL_ERKENNUNGS_ZEIT = 100; // die zeit inder nach Flanken zur erkennung des schienen systems geschaut wird in ms
-const int ANALOG_MAX_FLANKEN = 100;
-const int ANALOG_MAX_GESCHWINDIGKEIT = 255;   // Wert von 0-255 bei 255(Standard) schaltet die H-Brücke voll durch
-const bool SERVOS = false;
-
-//PWM
-const int PWM_FREQUENCY = 20000; // 15 kHz PWM-Frequenz (Geändert auf 20 kHz)
-const int PWM_RESOLUTION = 8;    // 8-Bit PWM-Auflösung (Wertebereich 0-255)
-
-const int PWM_FREQUENCY_SERVO = 50; // 50 Hz PWM-Frequenz für Servo
-const int PWM_RESOLUTION_SERVO = 16;    // 16-Bit PWM-Auflösung für Servo
-
-// PWM-Kanäle für die beiden Pins
-const int PWM_CHANNEL_IN1 = 0;   // Kanal für IN1_PIN
-const int PWM_CHANNEL_IN2 = 1;   // Kanal für IN2_PIN
-
-const int PWM_CHANNEL_ServoVorne = 2; // Kanal für ServoVorne
-
-
-// deffinieren der Timings der DCC bits
-// 1-Bit (normal 58µs)
-const unsigned long EINS_BIT_MIN = 50;  // Min 50µs
-const unsigned long EINS_BIT_MAX = 70;  // Max 70µs
-
-// 0-Bit (Normal 116µs)
-const unsigned long NULL_BIT_MIN = 105;  // Min 105µs
-const unsigned long NULL_BIT_MAX = 300; // Max 130µs
-
-// Bits Pro Byte
-const int BITS_PRO_BYTE = 8;    // Anzahl der Bits pro Byte (8)
-const int MIN_SYNC_BITS = 14;     // Legt die anzal der sync-bits fest die mindestens empfangen werden müssen
-
-
-#endif  // End-Guard: Endet, falls DEFINES_H bereits definiert ist
-
-/*
-Methoden
-Beginnen mit einem Großbuchstaben:
-Beispiel: CalculateSum, RenderScene, LoadFile.
-
-Variablen
-Beginnen mit einem Kleinbuchstaben:
-Beispiel: result, filePath, counter.
-
-Weitere Konventionen
-Klassen: Oft wird für Klassennamen auch mit einem Großbuchstaben begonnen, um sie klar von Variablen zu unterscheiden.
-Beispiel: MyClass, DataManager.
-
-Konstanten: Werden häufig in ALL_CAPS mit Unterstrichen geschrieben.
-Beispiel: MAX_BUFFER_SIZE, PI.
-*/
+#endif // DEFINES_H
