@@ -29,7 +29,7 @@ static const char SEITE[] =
 static bool Berechtigt()
 {
 #if OTA_WLAN_OFFEN
-    return server.authenticate("lok", OTA_PASSWORT);
+    return OTA_PASSWORT[0] == 0 || server.authenticate("lok", OTA_PASSWORT);   // leeres Passwort = keine Abfrage
 #else
     return true;
 #endif
@@ -94,7 +94,7 @@ void OtaModus()
 
     // Zusätzlich ArduinoOTA: damit lädt auch VS Code / PlatformIO direkt hoch (upload_protocol = espota)
     ArduinoOTA.setHostname("lok-update");
-    ArduinoOTA.setPassword(OTA_PASSWORT);
+    if (OTA_PASSWORT[0] != 0) ArduinoOTA.setPassword(OTA_PASSWORT);            // leeres Passwort = Upload ohne --auth
     ArduinoOTA.onStart([]() { aktivMs = millis(); });
     ArduinoOTA.onProgress([](unsigned int, unsigned int) { aktivMs = millis(); });
     ArduinoOTA.begin();

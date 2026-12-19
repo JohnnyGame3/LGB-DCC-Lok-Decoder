@@ -137,6 +137,11 @@ void MotorAckImpuls()
     MotorAusgabe();                         // zurück auf den vorherigen Zustand (Stillstand)
 }
 
+bool MotorSteht()
+{
+    return aktDuty <= 0 && zielDuty <= 0;
+}
+
 bool LichtVorwaerts()
 {
     return aktVor;

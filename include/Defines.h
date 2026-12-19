@@ -16,7 +16,7 @@ Lok-Übersicht (Werte sind jetzt nur noch STANDARDWERTE, zur Laufzeit gelten die
 #include <Arduino.h>
 
 // ======================== Standardwerte pro Lok (werden zu CV-Standardwerten) ========================
-const int  LOK_ADRESSE       = 1;     // Standard für CV1
+const int  LOK_ADRESSE       = 8;     // Standard für CV1
 const int  MIN_PROZENT       = 55;     // Standard für CV2 (Anfahrspannung in % PWM)
 const bool SERVOS            = true;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
 const bool ANALOG_INVERTIERT = false;  // false = bisheriges "if(!=)", true = "if(==)" (AEG E.2)
@@ -27,9 +27,18 @@ const uint8_t DECODER_HERSTELLER = 13;  // CV8  (13 = Selbstbau / "public domain
 // ======================== Firmware-Update per WLAN (CV99 = 42) ========================
 // Das WLAN ist nur im Update-Modus an. Passwort mindestens 8 Zeichen.
 // Beim Upload aus VS Code muss das Passwort auch in der platformio.ini stehen (upload_flags = --auth=...).
-#define OTA_WLAN_OFFEN 1                          // 0 = WLAN mit Passwort, 1 = ohne Passwort (nur zum Testen)
+#define OTA_WLAN_OFFEN 1                          // 1 = WLAN ohne Passwort (Upload bleibt per Passwort geschützt), 0 = WLAN mit Passwort (WPA2)
+#define OTA_PER_F28    1                          // 1 = Update-Modus auch per Funktionstaste F28 (Lok steht, F28 an, 2 s halten)
 const char* const OTA_SSID     = "Lok-Update";    // Name des WLANs
-const char* const OTA_PASSWORT = "dccupdate";     // Passwort (bei offenem WLAN: Passwort für die Upload-Seite, Benutzer "lok")
+const char* const OTA_PASSWORT = "dccupdate";     // Passwort. Bei OTA_WLAN_OFFEN 1: Passwort für Upload-Seite (Benutzer "lok") und VS Code;
+                                                  // leer lassen ("") = komplett offen, in VS Code ist dann kein --auth nötig
+
+// ======================== Einstellungen beim Aufspielen ========================
+// Die CVs stehen im Flash und bleiben beim Aufspielen einer neuen Version erhalten. Adresse und Vstart aus dieser Datei
+// gelten daher nur beim allerersten Start. 1 = beim nächsten Aufspielen (nach jeder Änderung dieser Datei) werden die CVs
+// einmalig auf die Werte aus dieser Datei zurückgesetzt. Danach wieder auf 0 stellen, sonst gehen später per CV
+// eingestellte Werte bei jeder Änderung dieser Datei verloren.
+#define CV_NEU_AUS_DEFINES 1
 
 // ======================== Pinout ========================
 //                             // Standard // Funktion

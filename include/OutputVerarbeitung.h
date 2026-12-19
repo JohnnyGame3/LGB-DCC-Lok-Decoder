@@ -13,6 +13,7 @@ void MotorNotHalt();                                // sofort stehen bleiben
 void MotorDirekt(float dutyProzent, bool vorwaerts);// ohne Kurve (Analogbetrieb)
 void MotorTick();                                   // regelmäßig aus loop() aufrufen
 void MotorAckImpuls();                              // 6 ms Stromimpuls als Quittung im Service-Mode
+bool MotorSteht();                                  // Motor steht (Ist und Soll = 0)
 bool LichtVorwaerts();                              // aktuelle Fahrtrichtung für die Lichtumschaltung
 
 // --- Servos ---

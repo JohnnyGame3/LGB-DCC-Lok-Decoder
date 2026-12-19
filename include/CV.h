@@ -39,6 +39,7 @@ void    CVSetup();                              // CVs aus dem Flash laden
 bool    CVGueltig(uint16_t cv);                 // gibt es diese CV?
 uint8_t CVLesen(uint16_t cv);                   // 0, wenn es die CV nicht gibt
 bool    CVSchreiben(uint16_t cv, uint8_t wert); // false = unbekannt / Wert außerhalb des Bereichs
+void    UpdateAnfordern();                      // Update-Modus beim nächsten Start + Neustart verlangen
 bool    NeustartAngefordert();                  // wurde ein Neustart (z.B. für das Update) verlangt?
 void    CVWerkseinstellung();                   // alle CVs auf Standard
 

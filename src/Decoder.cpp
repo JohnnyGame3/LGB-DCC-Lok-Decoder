@@ -2,6 +2,11 @@
 #include "Decoder.h"
 #include "CV.h"
 #include "OutputVerarbeitung.h"
+#include "CV.h"
+
+#ifndef OTA_PER_F28
+#define OTA_PER_F28 0
+#endif
 
 // 1 = Diagnose (Serial-Ausgabe + Mitschrift im Flash), 0 = aus (im Normalbetrieb auf 0 lassen!)
 #define DEBUG_SERIAL 1
@@ -247,6 +252,16 @@ static void FunktionsBits(uint8_t ab, uint8_t bits, uint8_t anzahl)
 
 void Funktion()
 {
+#if OTA_PER_F28
+    // F28 bei stehender Lok 2 Sekunden lang an: Update-Modus (wie CV99 = 42, aber ohne Programmer)
+    static unsigned long f28Seit = 0;
+    if (funktionen[28] && MotorSteht())
+    {
+        if (f28Seit == 0) f28Seit = millis();
+        else if (millis() - f28Seit > 2000) UpdateAnfordern();
+    }
+    else f28Seit = 0;
+#endif
     F0Schalten(funktionen[0]);      // immer wieder, wegen Richtungswechsel
     F1Schalten(funktionen[1]);
 

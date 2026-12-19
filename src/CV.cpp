@@ -3,6 +3,10 @@
 #include "CV.h"
 #include "Defines.h"
 
+#ifndef CV_NEU_AUS_DEFINES
+#define CV_NEU_AUS_DEFINES 0
+#endif
+
 struct CvEintrag
 {
     uint16_t nr;
@@ -44,6 +48,12 @@ bool NeustartAngefordert()
     return neustart;
 }
 
+void UpdateAnfordern()
+{
+    prefs.putUChar("ota", 1);
+    neustart = true;
+}
+
 static int Suche(uint16_t cv)
 {
     for (int i = 0; i < CV_ANZAHL; i++)
@@ -59,6 +69,14 @@ static void Schluessel(uint16_t cv, char* puffer)
 void CVSetup()
 {
     prefs.begin("dccdec", false);
+#if CV_NEU_AUS_DEFINES
+    {   // Ist dieses Programm neu gebaut worden (Defines.h geändert), CVs einmalig auf die Werte aus Defines.h setzen
+        const char* stand = __DATE__ " " __TIME__;
+        uint32_t h = 5381;
+        for (const char* p = stand; *p; p++) h = h * 33 + (uint8_t)*p;
+        if (prefs.getUInt("bld", 0) != h) { CVWerkseinstellung(); prefs.putUInt("bld", h); }
+    }
+#endif
     for (int i = 0; i < CV_ANZAHL; i++)
     {
         char key[8];
@@ -104,8 +122,7 @@ bool CVSchreiben(uint16_t cv, uint8_t wert)
     if (cv == CV_UPDATE)                // CV99 = 42: beim nächsten Start nicht fahren, sondern per WLAN aktualisieren
     {
         if (wert != 42) return false;
-        prefs.putUChar("ota", 1);
-        neustart = true;
+        UpdateAnfordern();
         return true;
     }
 
