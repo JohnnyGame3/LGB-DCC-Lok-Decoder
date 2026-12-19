@@ -6,7 +6,6 @@
 
 // ======================== Pinout ========================
 
-// Pins werden gesetzt und die Mosfet pins grundlegent auf Low gestellt
 void PinStandards()
 {
     pinMode(DCC_PIN, INPUT);
@@ -29,13 +28,13 @@ void PinStandards()
 
 // ======================== PWM Setup ========================
 
-void SetupHBridge() 
+void SetupHBridge()
 {
     mcpwm_gpio_init(MCPWM_UNIT_0, MCPWM1A, IN1_PIN);
     mcpwm_gpio_init(MCPWM_UNIT_0, MCPWM1B, IN2_PIN);
 
     mcpwm_config_t cfg = {};            // {} = ALLES auf 0 (vorher waren Felder uninitialisiert)
-    cfg.frequency    = PWM_FREQUENCY;
+    cfg.frequency    = CVLesen(CV_PWM_FREQUENZ) * 100UL;   // CV9, Standard 200 = 20 kHz
     cfg.cmpr_a       = 0;
     cfg.cmpr_b       = 0;
     cfg.counter_mode = MCPWM_UP_COUNTER;
@@ -131,8 +130,8 @@ void MotorTick()
 }
 
 void MotorAckImpuls()
-                {
-                    mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_B, 0);
+{
+    mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_B, 0);
     mcpwm_set_duty(MCPWM_UNIT_0, MCPWM_TIMER_1, MCPWM_OPR_A, 100.0f);
     delayMicroseconds(6000);                // NMRA: mind. 60 mA für 6 ms (+/- 1 ms)
     MotorAusgabe();                         // zurück auf den vorherigen Zustand (Stillstand)
@@ -284,13 +283,10 @@ void F0Schalten(bool zustand)
     }
 }
 
-// Beispiel zum schalten der Rundumleuchte
 void F1Schalten(bool zustand)
 {
     digitalWrite(ZF1, zustand ? HIGH : LOW);
 }
-
-
 
 void F2Schalten(bool zustand)
 {

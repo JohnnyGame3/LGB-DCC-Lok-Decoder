@@ -12,6 +12,7 @@ enum CvNummer : uint16_t
     CV_BREMSZEIT        = 4,    // Bremsverzögerung, gleiche Einheit
     CV_VHIGH            = 5,    // Höchstgeschwindigkeit 0..255
     CV_VMID             = 6,    // Mittengeschwindigkeit 0..255 (0 = automatisch linear)
+    CV_PWM_FREQUENZ     = 9,    // Motor-PWM in 100 Hz: 200 = 20 kHz (Standard), Änderung wirkt nach Neustart
     CV_VERSION          = 7,    // Decoder-Version (nur lesen)
     CV_HERSTELLER       = 8,    // Hersteller-ID (lesen); 8 schreiben = Werkseinstellung
     CV_TIMEOUT          = 11,   // Signalverlust: nach n Sekunden anhalten (0 = nie)
@@ -24,7 +25,8 @@ enum CvNummer : uint16_t
     CV_SERVO2_AUS       = 52,   // Servo 2 Position bei F3 = aus
     CV_SERVO2_AN        = 53,   // Servo 2 Position bei F3 = an
     CV_SERVO_SPEED      = 54,   // Servo-Tempo in µs pro 20 ms (0 = sofort)
-    CV_SERVO_ABSCHALTEN = 55    // Servo-Signal nach n * 0,1 s Stillstand abschalten (0 = nie)
+    CV_SERVO_ABSCHALTEN = 55,   // Servo-Signal nach n * 0,1 s Stillstand abschalten (0 = nie)
+    CV_UPDATE           = 99    // 42 schreiben = Firmware-Update per WLAN starten
 };
 
 // Bits in CV29
@@ -37,6 +39,7 @@ void    CVSetup();                              // CVs aus dem Flash laden
 bool    CVGueltig(uint16_t cv);                 // gibt es diese CV?
 uint8_t CVLesen(uint16_t cv);                   // 0, wenn es die CV nicht gibt
 bool    CVSchreiben(uint16_t cv, uint8_t wert); // false = unbekannt / Wert außerhalb des Bereichs
+bool    NeustartAngefordert();                  // wurde ein Neustart (z.B. für das Update) verlangt?
 void    CVWerkseinstellung();                   // alle CVs auf Standard
 
 // Kleiner Speicher für sonstige Zustände (z.B. Servo-Position), bleibt nach Stromausfall erhalten

@@ -9,6 +9,7 @@ static DccPaket          warteschlange[DCC_QUEUE_GROESSE];
 static volatile uint8_t  qKopf = 0;       // hier schreibt der Interrupt
 static volatile uint8_t  qSchwanz = 0;    // hier liest loop()
 static volatile uint32_t flankenZaehler = 0;
+static volatile uint32_t einsBitSumme = 0;    // wie viele Pulse hatten 1-Bit-Länge (typisch für DCC)
 
 static uint32_t startUs = 0;              // Zeitpunkt der steigenden Flanke
 
@@ -53,9 +54,9 @@ static void IRAM_ATTR BitVerarbeiten(int bit)
             if (bit == 1)
             {
                 if (einsZaehler < 255) einsZaehler++;
-        } 
-        else 
-        {
+            }
+            else
+            {
                 if (einsZaehler >= PRAEAMBEL_MIN_BITS)   // genug Einsen + eine 0 = Paketstart
                 {
                     zustand = DATENBITS;
@@ -104,7 +105,7 @@ void IRAM_ATTR DccFlanke(bool pegel, uint32_t jetztUs)
     else
     {
         uint32_t dauer = jetztUs - startUs;     // fallende Flanke: Länge der HIGH-Phase
-        if      (dauer >= EINS_BIT_MIN && dauer <= EINS_BIT_MAX) BitVerarbeiten(1);
+        if      (dauer >= EINS_BIT_MIN && dauer <= EINS_BIT_MAX) { einsBitSumme = einsBitSumme + 1; BitVerarbeiten(1); }
         else if (dauer >= NULL_BIT_MIN && dauer <= NULL_BIT_MAX) BitVerarbeiten(0);
         else                                                      BitVerarbeiten(-1);
     }
@@ -132,5 +133,12 @@ uint32_t FlankenAbholen()
 {
     uint32_t z = flankenZaehler;
     flankenZaehler = 0;
+    return z;
+}
+
+uint32_t EinsBitsAbholen()
+{
+    uint32_t z = einsBitSumme;
+    einsBitSumme = 0;
     return z;
 }

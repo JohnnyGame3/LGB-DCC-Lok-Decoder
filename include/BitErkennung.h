@@ -1,4 +1,3 @@
-// BITERKENNUNG.h
 #ifndef BITERKENNUNG_H
 #define BITERKENNUNG_H
 
@@ -13,9 +12,10 @@ struct DccPaket
 };
 
 void SetupDcc();                                          // Interrupt aktivieren
-void IRAM_ATTR ErkenneDccSignal();                        // der Interrupt selbst
-void IRAM_ATTR DccFlanke(bool pegel, uint32_t jetztUs);   // Kern der Auswertung (auch am PC testbar)
+void ErkenneDccSignal();                        // der Interrupt selbst
+void DccFlanke(bool pegel, uint32_t jetztUs);   // Kern der Auswertung (auch am PC testbar)
 bool PaketHolen(DccPaket& paket);                         // nächstes Paket aus der Warteschlange, false = keins da
+uint32_t EinsBitsAbholen();                               // Anzahl 1-Bit-Pulse (ca. 58 us) seit dem letzten Aufruf
 uint32_t FlankenAbholen();                                // Anzahl Flanken seit dem letzten Aufruf
 
 #endif // BITERKENNUNG_H

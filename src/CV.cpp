@@ -19,6 +19,7 @@ static const CvEintrag CV_TABELLE[] =
     { CV_BREMSZEIT,        5,                                0,   255 },
     { CV_VHIGH,            255,                              0,   255 },
     { CV_VMID,             0,                                0,   255 },
+    { CV_PWM_FREQUENZ,     200,                              10,  255 },
     { CV_VERSION,          DECODER_VERSION,    DECODER_VERSION,    DECODER_VERSION },
     { CV_HERSTELLER,       DECODER_HERSTELLER, DECODER_HERSTELLER, DECODER_HERSTELLER },
     { CV_TIMEOUT,          2,                                0,   255 },
@@ -36,6 +37,12 @@ static const int CV_ANZAHL = sizeof(CV_TABELLE) / sizeof(CV_TABELLE[0]);
 
 static uint8_t     cvWerte[CV_ANZAHL];   // RAM-Kopie, damit Lesen schnell ist
 static Preferences prefs;
+static bool neustart = false;
+
+bool NeustartAngefordert()
+{
+    return neustart;
+}
 
 static int Suche(uint16_t cv)
 {
@@ -92,6 +99,14 @@ bool CVSchreiben(uint16_t cv, uint8_t wert)
     {
         if (wert == 8) { CVWerkseinstellung(); return true; }
         return wert == DECODER_HERSTELLER;
+    }
+
+    if (cv == CV_UPDATE)                // CV99 = 42: beim nächsten Start nicht fahren, sondern per WLAN aktualisieren
+    {
+        if (wert != 42) return false;
+        prefs.putUChar("ota", 1);
+        neustart = true;
+        return true;
     }
 
     int i = Suche(cv);

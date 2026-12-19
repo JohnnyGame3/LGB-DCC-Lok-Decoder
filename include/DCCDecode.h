@@ -11,5 +11,4 @@
 #include "Decoder.h"
 #include "OutputVerarbeitung.h"
 
-
 #endif // DCCDECODE_H

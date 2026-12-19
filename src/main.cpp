@@ -1,21 +1,39 @@
 #include "DCCDecode.h"
+#include "OTA.h"
 
-void setup() 
+void setup()
 {
+    // DCC-Empfang so früh wie möglich starten: Pakete, die schon während des Hochfahrens kommen,
+    // landen in der Warteschlange und gehen nicht verloren (wichtig beim Programmieren).
+    pinMode(DCC_PIN, INPUT);
+    SetupDcc();
+
     PinStandards();     // ALLE Ausgänge sofort auf LOW (auch Servo-Pins)
     CVSetup();          // CVs aus dem Flash laden
-  SetupHBridge();
+
+    // CV99 = 42 wurde geschrieben: nicht fahren, sondern Firmware per WLAN aktualisieren
+    if (SpeicherLesen("ota", 0))
+    {
+        SpeicherSchreiben("ota", 0);
+        OtaModus();     // kehrt nie zurück (endet mit Neustart)
+    }
+
+    SetupHBridge();
     if (SERVOS) ServoSetup();   // startet ohne Impulse, Position kommt aus dem Flash
     DecoderSetup();
-
-    SetupDcc();         // DCC-Interrupt starten
     ModusStart();       // Erkennungsfenster Digital/Analog starten
 }
 
-void loop() 
-{ 
+void loop()
+{
     bool gueltig = DCCPaket();      // wartende Pakete abarbeiten (blockiert nie)
     ModusPruefen(gueltig);
+
+    if (NeustartAngefordert())      // z.B. nach CV99 = 42
+    {
+        delay(300);                 // Zeit für die Quittung im Service-Mode
+        ESP.restart();
+    }
 
     switch (betriebsmodus)
     {
@@ -26,6 +44,7 @@ void loop()
             break;
         case MODUS_ANALOG:
             AnalogSteuerung();
+            MotorTick();            // sanftes Hochfahren auch im Analogbetrieb
             break;
         default:
             break;                  // Modus noch unbekannt: Motor bleibt aus

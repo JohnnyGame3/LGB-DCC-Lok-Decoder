@@ -16,13 +16,20 @@ Lok-Übersicht (Werte sind jetzt nur noch STANDARDWERTE, zur Laufzeit gelten die
 #include <Arduino.h>
 
 // ======================== Standardwerte pro Lok (werden zu CV-Standardwerten) ========================
-const int  LOK_ADRESSE       = 10;     // Standard für CV1
+const int  LOK_ADRESSE       = 1;     // Standard für CV1
 const int  MIN_PROZENT       = 55;     // Standard für CV2 (Anfahrspannung in % PWM)
 const bool SERVOS            = true;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
 const bool ANALOG_INVERTIERT = false;  // false = bisheriges "if(!=)", true = "if(==)" (AEG E.2)
 
 const uint8_t DECODER_VERSION    = 10;  // CV7  (1.0)
 const uint8_t DECODER_HERSTELLER = 13;  // CV8  (13 = Selbstbau / "public domain" bei der NMRA)
+
+// ======================== Firmware-Update per WLAN (CV99 = 42) ========================
+// Das WLAN ist nur im Update-Modus an. Passwort mindestens 8 Zeichen.
+// Beim Upload aus VS Code muss das Passwort auch in der platformio.ini stehen (upload_flags = --auth=...).
+#define OTA_WLAN_OFFEN 1                          // 0 = WLAN mit Passwort, 1 = ohne Passwort (nur zum Testen)
+const char* const OTA_SSID     = "Lok-Update";    // Name des WLANs
+const char* const OTA_PASSWORT = "dccupdate";     // Passwort (bei offenem WLAN: Passwort für die Upload-Seite, Benutzer "lok")
 
 // ======================== Pinout ========================
 //                             // Standard // Funktion
