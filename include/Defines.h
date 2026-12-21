@@ -16,9 +16,9 @@ Lok-Übersicht (Werte sind jetzt nur noch STANDARDWERTE, zur Laufzeit gelten die
 #include <Arduino.h>
 
 // ======================== Standardwerte pro Lok (werden zu CV-Standardwerten) ========================
-const int  LOK_ADRESSE       = 8;     // Standard für CV1
-const int  MIN_PROZENT       = 55;     // Standard für CV2 (Anfahrspannung in % PWM)
-const bool SERVOS            = true;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
+const int  LOK_ADRESSE       = 51;     // Standard für CV1
+const int  MIN_PROZENT       = 60;     // Standard für CV2 (Anfahrspannung in % PWM)
+const bool SERVOS            = false;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
 const bool ANALOG_INVERTIERT = false;  // false = bisheriges "if(!=)", true = "if(==)" (AEG E.2)
 
 const uint8_t DECODER_VERSION    = 10;  // CV7  (1.0)
@@ -38,7 +38,7 @@ const char* const OTA_PASSWORT = "dccupdate";     // Passwort. Bei OTA_WLAN_OFFE
 // gelten daher nur beim allerersten Start. 1 = beim nächsten Aufspielen (nach jeder Änderung dieser Datei) werden die CVs
 // einmalig auf die Werte aus dieser Datei zurückgesetzt. Danach wieder auf 0 stellen, sonst gehen später per CV
 // eingestellte Werte bei jeder Änderung dieser Datei verloren.
-#define CV_NEU_AUS_DEFINES 1
+#define CV_NEU_AUS_DEFINES 0
 
 // ======================== Pinout ========================
 //                             // Standard // Funktion
