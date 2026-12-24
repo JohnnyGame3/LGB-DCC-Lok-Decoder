@@ -38,6 +38,16 @@ static const CvEintrag CV_TABELLE[] =
     { CV_SERVO_ABSCHALTEN, 10,                               0,   255 },
     { CV_FUNK,             FUNK_STANDARD,                    0,   2 },
     { CV_FUNK_KANAL,       FUNK_KANAL,                       1,   13 },
+    { CV_AUSGANG + 0,      AUSGANG_STANDARD[0],              0,   255 },
+    { CV_AUSGANG + 1,      AUSGANG_STANDARD[1],              0,   255 },
+    { CV_AUSGANG + 2,      AUSGANG_STANDARD[2],              0,   255 },
+    { CV_AUSGANG + 3,      AUSGANG_STANDARD[3],              0,   255 },
+    { CV_AUSGANG + 4,      AUSGANG_STANDARD[4],              0,   255 },
+    { CV_AUSGANG + 5,      AUSGANG_STANDARD[5],              0,   255 },
+    { CV_AUSGANG + 6,      AUSGANG_STANDARD[6],              0,   255 },
+    { CV_AUSGANG + 7,      AUSGANG_STANDARD[7],              0,   255 },
+    { CV_AUSGANG + 8,      AUSGANG_STANDARD[8],              0,   255 },
+    { CV_AUSGANG + 9,      AUSGANG_STANDARD[9],              0,   255 },
 };
 static const int CV_ANZAHL = sizeof(CV_TABELLE) / sizeof(CV_TABELLE[0]);
 

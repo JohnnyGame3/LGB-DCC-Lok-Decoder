@@ -55,6 +55,5 @@ void AnalogSteuerung()
     if (ANALOG_INVERTIERT) vor = !vor;
 
     MotorZiel(100.0f, vor);
-    F1Schalten(true);
-    F0Schalten(true);
+    AusgaengeSchalten(true);
 }

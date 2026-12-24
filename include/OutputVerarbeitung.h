@@ -21,9 +21,6 @@ void ServoZiel(uint8_t nr, bool an);                // nr 0 = Servo 1, 1 = Servo
 void ServoTick();
 
 // --- Funktionen ---
-void F0Schalten(bool zustand);  // Licht (richtungsabhängig)
-void F1Schalten(bool zustand);  // Zusatzleuchte / Steckdose hinten
-void F2Schalten(bool zustand);  // Servo 1 bzw. Ausgang ZF2
-void F3Schalten(bool zustand);  // Servo 2 bzw. Ausgang ZF3
+void AusgaengeSchalten(bool analog);                // alle Ausgänge nach CV70..CV79 schalten
 
 #endif // OUTPUTVERARBEITUNG_H

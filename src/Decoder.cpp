@@ -146,7 +146,7 @@ void DiagModus(uint8_t modus, uint32_t flanken, uint32_t einsBits)
 
 static const uint8_t ANZAHL_FUNKTIONEN = 29;    // F0..F28
 static bool funktionen[ANZAHL_FUNKTIONEN];
-static bool gruppe1Empfangen = false;           // schon einmal F0-F4 vom Gleis gehört?
+static bool bekannt[ANZAHL_FUNKTIONEN];         // kam für diese Funktion schon ein Befehl?
 
 static unsigned long letztesPaketMs = 0;
 static unsigned long letzterResetMs = 0;
@@ -158,8 +158,7 @@ static const unsigned long SERVICE_START_FENSTER_MS = 2000;  // ...und in den er
 
 void DecoderSetup()
 {
-    for (uint8_t i = 0; i < ANZAHL_FUNKTIONEN; i++) funktionen[i] = false;
-    gruppe1Empfangen = false;
+    for (uint8_t i = 0; i < ANZAHL_FUNKTIONEN; i++) funktionen[i] = bekannt[i] = false;
     resetGesehen = false;
     letztesPaketMs = millis();
 #if DEBUG_SERIAL
@@ -180,6 +179,11 @@ uint16_t AktuelleAdresse()
     if (CVLesen(CV_KONFIG) & CV29_LANGE_ADRESSE)
         return (uint16_t)(((CVLesen(CV_ADRESSE_LANG_H) & 0x3F) << 8) | CVLesen(CV_ADRESSE_LANG_L));
     return CVLesen(CV_ADRESSE_KURZ);
+}
+
+bool FunktionBekannt(uint8_t nr)
+{
+    return (nr < ANZAHL_FUNKTIONEN) ? bekannt[nr] : false;
 }
 
 // ======================== Geschwindigkeit ========================
@@ -227,7 +231,8 @@ static void FahrbefehlBasis(uint8_t b)
     }
     else
     {
-        funktionen[0] = c;      // bei 14 Stufen ist Bit 4 das Licht
+        funktionen[0] = c;
+        bekannt[0] = true;      // bei 14 Stufen ist Bit 4 das Licht
         if (s == 0)      FahrtAnwenden(vor, 0, 14, false);
         else if (s == 1) FahrtAnwenden(vor, 0, 14, true);
         else             FahrtAnwenden(vor, s - 1, 14, false);                              // Stufe 1..14
@@ -249,7 +254,11 @@ static void Fahrbefehl126(uint8_t b)
 static void FunktionsBits(uint8_t ab, uint8_t bits, uint8_t anzahl)
 {
     for (uint8_t i = 0; i < anzahl; i++)
-        if (ab + i < ANZAHL_FUNKTIONEN) funktionen[ab + i] = ((bits >> i) & 1) != 0;
+    {
+        if (ab + i >= ANZAHL_FUNKTIONEN) break;
+        funktionen[ab + i] = ((bits >> i) & 1) != 0;
+        bekannt[ab + i] = true;
+    }
 }
 
 void Funktion()
@@ -264,16 +273,7 @@ void Funktion()
     }
     else f28Seit = 0;
 #endif
-    F0Schalten(funktionen[0]);      // immer wieder, wegen Richtungswechsel
-    F1Schalten(funktionen[1]);
-
-    // Servos erst ansteuern, wenn der Decoder wirklich einen Funktionsbefehl gehört hat.
-    // Sonst würde der "Standardzustand" (alles aus) die Servos beim Einschalten bewegen.
-    if (!SERVOS || gruppe1Empfangen)
-    {
-        F2Schalten(funktionen[2]);
-        F3Schalten(funktionen[3]);
-    }
+    AusgaengeSchalten(false);       // immer wieder, wegen Richtungswechsel
 }
 
 // ======================== CV-Zugriff im Betrieb (POM) ========================
@@ -377,8 +377,8 @@ static void Befehl(const uint8_t* b, uint8_t n)
     else if ((i0 & 0xE0) == 0x80)               // Gruppe 1: 100 F0 F4 F3 F2 F1
     {
         funktionen[0] = (i0 & 0x10) != 0;
+        bekannt[0] = true;
         FunktionsBits(1, i0, 4);
-        gruppe1Empfangen = true;
     }
     else if ((i0 & 0xE0) == 0xA0)               // Gruppe 2: 101S DDDD  (S=1: F5-F8, S=0: F9-F12)
     {

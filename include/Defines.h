@@ -16,12 +16,12 @@ Lok-Übersicht (Werte sind jetzt nur noch STANDARDWERTE, zur Laufzeit gelten die
 #include <Arduino.h>
 
 // ======================== Standardwerte pro Lok (werden zu CV-Standardwerten) ========================
-const int  LOK_ADRESSE       = 51;     // Standard für CV1
-const int  MIN_PROZENT       = 60;     // Standard für CV2 (Anfahrspannung in % PWM)
-const bool SERVOS            = false;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
+const int  LOK_ADRESSE       = 10;     // Standard für CV1
+const int  MIN_PROZENT       = 56;     // Standard für CV2 (Anfahrspannung in % PWM)
+const bool SERVOS            = true;  // true = GP9/GP10 steuern Servos (F2/F3), false = normale Ausgänge
 const bool ANALOG_INVERTIERT = false;  // false = bisheriges "if(!=)", true = "if(==)" (AEG E.2)
 
-const uint8_t DECODER_VERSION    = 10;  // CV7  (1.0)
+const uint8_t DECODER_VERSION    = 11;  // CV7  (1.1)
 const uint8_t DECODER_HERSTELLER = 13;  // CV8  (13 = Selbstbau / "public domain" bei der NMRA)
 
 // ======================== Firmware-Update per WLAN (CV99 = 42) ========================
@@ -58,6 +58,16 @@ const int ZF4 = 2;             // Zusatzfunktion 4
 const int GP8  = 8;            // Pin 8  Zusatz
 const int GP9  = 9;            // Pin 9  Zusatz   SERVO 1
 const int GP10 = 10;           // Pin 10 Zusatz   SERVO 2
+
+// ======================== Ausgänge: welche Funktion schaltet was? (CV70..CV79) ========================
+// Wert = Funktionsnummer 0..28, +32 = nur vorwärts, +64 = nur rückwärts, AUS = unbenutzt
+// Für eine neue Lok nur diese Zeile anpassen. Später geht alles auch per CV.
+const uint8_t AUS = 255, VOR = 32, RUECK = 64;
+const uint8_t ANZAHL_AUSGAENGE = 10;
+const uint8_t AUSGANG_STANDARD[ANZAHL_AUSGAENGE] = {
+//  CV70   CV71     CV72  CV73  CV74              CV75              CV76  CV77  CV78              CV79
+//  LV     LH       LZ    ZF1   ZF2               ZF3               ZF4   GP8   GP9 (Servo 1)     GP10 (Servo 2)
+    VOR+0, RUECK+0, 0,    1,    SERVOS ? AUS : 2, SERVOS ? AUS : 3, AUS,  AUS,  SERVOS ? 2 : AUS, SERVOS ? 3 : AUS };
 
 // ======================== Motor ========================
 const int PWM_FREQUENCY       = 20000;  // 20 kHz Motor-PWM

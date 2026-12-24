@@ -28,6 +28,7 @@ enum CvNummer : uint16_t
     CV_SERVO_ABSCHALTEN = 55,   // Servo-Signal nach n * 0,1 s Stillstand abschalten (0 = nie)
     CV_FUNK             = 60,   // Funk: 0 = aus, 1 = zusätzlich zum DCC-Gleis, 2 = auch ohne DCC
     CV_FUNK_KANAL       = 61,   // WLAN-Kanal 1..13 (wirkt nach Neustart)
+    CV_AUSGANG          = 70,   // CV70..CV79: welche Funktion schaltet welchen Ausgang (siehe Defines.h)
     CV_UPDATE           = 99    // 42 schreiben = Firmware-Update per WLAN starten
 };
 

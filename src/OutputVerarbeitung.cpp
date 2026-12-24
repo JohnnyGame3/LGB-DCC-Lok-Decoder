@@ -2,6 +2,7 @@
 #include "OutputVerarbeitung.h"
 #include "Defines.h"
 #include "CV.h"
+#include "Decoder.h"
 #include "driver/mcpwm.h"
 
 // ======================== Pinout ========================
@@ -167,7 +168,23 @@ struct ServoDaten
 
 static ServoDaten servo[2];
 static const char* SERVO_KEY[2] = { "sv0", "sv1" };
-static const mcpwm_operator_t SERVO_OPR[2] = { MCPWM_OPR_A, MCPWM_OPR_B };
+
+// Die Servos laufen über LEDC: neue Werte werden dort erst am Ende der 20-ms-Periode übernommen,
+// dadurch gibt es beim Ein- und Ausschalten keine abgeschnittenen Impulse (die lassen Servos zucken).
+static const int SERVO_PIN[2] = { GP9, GP10 };
+static const int SERVO_BITS = 14;                   // 20000 µs / 16384 = 1,2 µs Auflösung
+#if ESP_ARDUINO_VERSION_MAJOR < 3
+static const int SERVO_KANAL[2] = { 0, 1 };
+#endif
+
+static void ServoDuty(int nr, uint32_t duty)
+{
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    ledcWrite(SERVO_PIN[nr], duty);
+#else
+    ledcWrite(SERVO_KANAL[nr], duty);
+#endif
+}
 
 static float PositionUs(int nr, bool an)
 {
@@ -178,31 +195,24 @@ static float PositionUs(int nr, bool an)
 
 static void ServoPuls(int nr, float us)
 {
-    // 20 ms Periode -> 1 % Duty = 200 µs
-    mcpwm_set_duty(MCPWM_UNIT_1, MCPWM_TIMER_0, SERVO_OPR[nr], us / 200.0f);
-    mcpwm_set_duty_type(MCPWM_UNIT_1, MCPWM_TIMER_0, SERVO_OPR[nr], MCPWM_DUTY_MODE_0);
+    ServoDuty(nr, (uint32_t)(us * (1 << SERVO_BITS) / 20000.0f + 0.5f));
 }
 
 static void ServoAus(int nr)
 {
-    mcpwm_set_signal_low(MCPWM_UNIT_1, MCPWM_TIMER_0, SERVO_OPR[nr]);
+    ServoDuty(nr, 0);
 }
 
 void ServoSetup()
 {
-    mcpwm_config_t cfg = {};            // alles 0 (vorher: uninitialisierte Felder = zufällige Servo-Position!)
-    cfg.frequency    = PWM_FREQUENCY_SERVO;
-    cfg.cmpr_a       = 0;
-    cfg.cmpr_b       = 0;
-    cfg.counter_mode = MCPWM_UP_COUNTER;
-    cfg.duty_mode    = MCPWM_DUTY_MODE_0;
-    // EINMAL initialisieren: Servo 1 und 2 teilen sich Timer 0 (vorher zweimal -> 2. Init überschrieb den 1.)
-    mcpwm_init(MCPWM_UNIT_1, MCPWM_TIMER_0, &cfg);
-    mcpwm_gpio_init(MCPWM_UNIT_1, MCPWM0A, GP9);
-    mcpwm_gpio_init(MCPWM_UNIT_1, MCPWM0B, GP10);
-
     for (int nr = 0; nr < 2; nr++)
     {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+        ledcAttach(SERVO_PIN[nr], PWM_FREQUENCY_SERVO, SERVO_BITS);
+#else
+        ledcSetup(SERVO_KANAL[nr], PWM_FREQUENCY_SERVO, SERVO_BITS);
+        ledcAttachPin(SERVO_PIN[nr], SERVO_KANAL[nr]);
+#endif
         ServoAus(nr);                   // kein Impuls beim Start
         servo[nr].gespeichertAn = SpeicherLesen(SERVO_KEY[nr], 0) != 0;
         servo[nr].zielAn = servo[nr].gespeichertAn;
@@ -242,6 +252,14 @@ void ServoTick()
     for (int nr = 0; nr < 2; nr++)
     {
         ServoDaten& s = servo[nr];
+
+        // Positions-CV (50..53) geändert? Dann sofort anfahren, ohne erst die Taste umzuschalten
+        float soll = PositionUs(nr, s.zielAn);
+        if (soll != s.zielUs)
+        {
+            s.zielUs = soll;
+            if (!s.aktiv) { ServoPuls(nr, s.istUs); s.aktiv = true; }
+        }
         if (!s.aktiv) continue;
 
         if (s.istUs != s.zielUs)
@@ -271,36 +289,24 @@ void ServoTick()
 
 // ======================== Funktionen ========================
 
-// Licht je nach Fahrtrichtung. LZ (Licht Zusatz) ist immer an, wenn F0 aktiv ist
-void F0Schalten(bool zustand)
+// Schaltet alle Ausgänge nach CV70..CV79. analog = true: ohne DCC gelten F0 und F1 als "an".
+void AusgaengeSchalten(bool analog)
 {
-    if (zustand)
+    static const int PINS[ANZAHL_AUSGAENGE] = { LV, LH, LZ, ZF1, ZF2, ZF3, ZF4, GP8, GP9, GP10 };
+
+    for (uint8_t i = 0; i < ANZAHL_AUSGAENGE; i++)
     {
-        digitalWrite(LZ, HIGH);
-        if (!LichtVorwaerts()) { digitalWrite(LH, HIGH); digitalWrite(LV, LOW); }
-        else                   { digitalWrite(LV, HIGH); digitalWrite(LH, LOW); }
+        uint8_t wert = CVLesen(CV_AUSGANG + i);
+        uint8_t f = wert & 31;                              // Funktionsnummer
+        bool an = wert != AUS && (analog ? f <= 1 : FunktionZustand(f));
+        if ((wert & VOR)   && !LichtVorwaerts()) an = false;
+        if ((wert & RUECK) &&  LichtVorwaerts()) an = false;
+
+        if (SERVOS && (PINS[i] == GP9 || PINS[i] == GP10))
+        {
+            // Servo erst bewegen, wenn für diese Funktion wirklich ein Befehl kam
+            if (!analog && wert != AUS && FunktionBekannt(f)) ServoZiel(PINS[i] == GP9 ? 0 : 1, an);
+        }
+        else digitalWrite(PINS[i], an ? HIGH : LOW);
     }
-    else
-    {
-        digitalWrite(LV, LOW);
-        digitalWrite(LH, LOW);
-        digitalWrite(LZ, LOW);
-    }
-}
-
-void F1Schalten(bool zustand)
-{
-    digitalWrite(ZF1, zustand ? HIGH : LOW);
-}
-
-void F2Schalten(bool zustand)
-{
-    if (SERVOS) ServoZiel(0, zustand);
-    else        digitalWrite(ZF2, zustand ? HIGH : LOW);    // vorher fälschlich ZF1
-}
-
-void F3Schalten(bool zustand)
-{
-    if (SERVOS) ServoZiel(1, zustand);
-    else        digitalWrite(ZF3, zustand ? HIGH : LOW);    // vorher fälschlich ZF1
 }
