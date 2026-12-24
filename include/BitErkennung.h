@@ -19,3 +19,4 @@ uint32_t EinsBitsAbholen();                               // Anzahl 1-Bit-Pulse 
 uint32_t FlankenAbholen();                                // Anzahl Flanken seit dem letzten Aufruf
 
 #endif // BITERKENNUNG_H
+

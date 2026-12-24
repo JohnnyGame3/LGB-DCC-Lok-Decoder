@@ -82,4 +82,8 @@ const uint8_t  PRAEAMBEL_MIN_BITS = 10;  // NMRA: Decoder muss ab 10 Einsen sync
 const uint8_t  DCC_MAX_BYTES      = 6;   // inkl. Prüfbyte
 const uint8_t  DCC_QUEUE_GROESSE  = 8;   // Pakete, die zwischengespeichert werden können
 
+// Funk (ESP-NOW) von der Zentrale. Das sind nur die Standardwerte, eingestellt wird per CV60 / CV61.
+const uint8_t FUNK_STANDARD = 0;   // CV60: 0 = aus, 1 = zusätzlich zum DCC-Gleis, 2 = auch ohne DCC (Gleichspannung, kein Analogfahren)
+const uint8_t FUNK_KANAL    = 1;   // CV61: muss WLAN_KANAL der Zentrale entsprechen
+
 #endif // DEFINES_H

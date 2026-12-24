@@ -26,6 +26,8 @@ enum CvNummer : uint16_t
     CV_SERVO2_AN        = 53,   // Servo 2 Position bei F3 = an
     CV_SERVO_SPEED      = 54,   // Servo-Tempo in µs pro 20 ms (0 = sofort)
     CV_SERVO_ABSCHALTEN = 55,   // Servo-Signal nach n * 0,1 s Stillstand abschalten (0 = nie)
+    CV_FUNK             = 60,   // Funk: 0 = aus, 1 = zusätzlich zum DCC-Gleis, 2 = auch ohne DCC
+    CV_FUNK_KANAL       = 61,   // WLAN-Kanal 1..13 (wirkt nach Neustart)
     CV_UPDATE           = 99    // 42 schreiben = Firmware-Update per WLAN starten
 };
 

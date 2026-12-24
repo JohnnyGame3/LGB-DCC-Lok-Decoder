@@ -1,3 +1,5 @@
+#include "FunkEmpfang.h"
+#include "Analog.h"
 #include <Arduino.h>
 #include "Decoder.h"
 #include "CV.h"
@@ -444,6 +446,16 @@ bool DCCPaket()
     {
         PaketVerarbeiten(p);
         gesehen = true;
+    }
+    // Funkpakete: CV60 = 1 zählt nur im Digitalbetrieb. Bei CV60 = 2 schaltet ein Paket
+    // an die eigene Adresse auch ohne DCC-Signal auf Digital.
+    while (FunkPaketHolen(p))
+    {
+        uint8_t funk = CVLesen(CV_FUNK);
+        uint8_t start = 0;
+        if (funk == 2 && betriebsmodus != MODUS_DIGITAL && AdresseErkennen(p.daten, p.laenge - 1, start))
+            betriebsmodus = MODUS_DIGITAL;
+        if (funk != 0 && betriebsmodus == MODUS_DIGITAL) PaketVerarbeiten(p);
     }
     return gesehen;
 }

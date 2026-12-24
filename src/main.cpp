@@ -1,5 +1,6 @@
 #include "DCCDecode.h"
 #include "OTA.h"
+#include "FunkEmpfang.h"
 
 void setup()
 {
@@ -21,6 +22,7 @@ void setup()
     SetupHBridge();
     if (SERVOS) ServoSetup();   // startet ohne Impulse, Position kommt aus dem Flash
     DecoderSetup();
+    if (CVLesen(CV_FUNK)) FunkEmpfangStart(CVLesen(CV_FUNK_KANAL));
     ModusStart();       // Erkennungsfenster Digital/Analog starten
 }
 
@@ -28,6 +30,7 @@ void loop()
 {
     bool gueltig = DCCPaket();      // wartende Pakete abarbeiten (blockiert nie)
     ModusPruefen(gueltig);
+    if (CVLesen(CV_FUNK)) FunkEmpfangStart(CVLesen(CV_FUNK_KANAL));   // falls gerade per CV eingeschaltet
 
     if (NeustartAngefordert())      // z.B. nach CV99 = 42
     {

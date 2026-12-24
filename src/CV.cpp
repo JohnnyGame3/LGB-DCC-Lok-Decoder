@@ -36,6 +36,8 @@ static const CvEintrag CV_TABELLE[] =
     { CV_SERVO2_AN,        200,                              50,  250 },
     { CV_SERVO_SPEED,      15,                               0,   255 },
     { CV_SERVO_ABSCHALTEN, 10,                               0,   255 },
+    { CV_FUNK,             FUNK_STANDARD,                    0,   2 },
+    { CV_FUNK_KANAL,       FUNK_KANAL,                       1,   13 },
 };
 static const int CV_ANZAHL = sizeof(CV_TABELLE) / sizeof(CV_TABELLE[0]);
 

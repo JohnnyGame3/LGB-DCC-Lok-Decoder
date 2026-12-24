@@ -41,7 +41,8 @@ void ModusPruefen(bool gueltigesPaket)
     fensterStart = millis();
 
     bool digitalSignal = eins >= DIGITAL_MIN_EINSBITS;      // Digitalsignal da, nur (noch) nicht lesbar -> weiter warten
-    if (!digitalSignal && (CVLesen(CV_KONFIG) & CV29_ANALOG)) betriebsmodus = MODUS_ANALOG;
+    // CV60 = 2: nicht analog losfahren, sondern stehen bleiben und auf Funk warten
+    if (!digitalSignal && (CVLesen(CV_KONFIG) & CV29_ANALOG) && CVLesen(CV_FUNK) != 2) betriebsmodus = MODUS_ANALOG;
     DiagModus(betriebsmodus, flanken, eins);
 }
 
