@@ -29,6 +29,7 @@ enum CvNummer : uint16_t
     CV_FUNK             = 60,   // Funk: 0 = aus, 1 = zusätzlich zum DCC-Gleis, 2 = auch ohne DCC
     CV_FUNK_KANAL       = 61,   // WLAN-Kanal 1..13 (wirkt nach Neustart)
     CV_AUSGANG          = 70,   // CV70..CV79: welche Funktion schaltet welchen Ausgang (siehe Defines.h)
+    CV_FUNK_JETZT       = 98,   // nur schreiben, Wert = WLAN-Kanal 1..13: Funk 10 Minuten lang einschalten (wird nicht gespeichert)
     CV_UPDATE           = 99    // 42 schreiben = Firmware-Update per WLAN starten
 };
 
@@ -40,6 +41,8 @@ const uint8_t CV29_LANGE_ADRESSE   = 0x20; // Bit 5: lange Adresse (CV17/18) ben
 
 void    CVSetup();                              // CVs aus dem Flash laden
 bool    CVGueltig(uint16_t cv);                 // gibt es diese CV?
+uint16_t CVNummer(int index);                   // index-te CV der Tabelle, 0 = Ende
+uint8_t FunkAnforderung();                      // CV98 geschrieben: Kanal (einmalig), sonst 0
 uint8_t CVLesen(uint16_t cv);                   // 0, wenn es die CV nicht gibt
 bool    CVSchreiben(uint16_t cv, uint8_t wert); // false = unbekannt / Wert außerhalb des Bereichs
 void    UpdateAnfordern();                      // Update-Modus beim nächsten Start + Neustart verlangen

@@ -22,7 +22,7 @@ void setup()
     SetupHBridge();
     if (SERVOS) ServoSetup();   // startet ohne Impulse, Position kommt aus dem Flash
     DecoderSetup();
-    if (CVLesen(CV_FUNK)) FunkEmpfangStart(CVLesen(CV_FUNK_KANAL));
+    FunkTick();         // Funk starten, falls per CV60 eingeschaltet
     ModusStart();       // Erkennungsfenster Digital/Analog starten
 }
 
@@ -30,7 +30,7 @@ void loop()
 {
     bool gueltig = DCCPaket();      // wartende Pakete abarbeiten (blockiert nie)
     ModusPruefen(gueltig);
-    if (CVLesen(CV_FUNK)) FunkEmpfangStart(CVLesen(CV_FUNK_KANAL));   // falls gerade per CV eingeschaltet
+    FunkTick();         // Funk ein/aus (CV60, CV98) und CV-Anfragen
 
     if (NeustartAngefordert())      // z.B. nach CV99 = 42
     {

@@ -54,6 +54,7 @@ static const int CV_ANZAHL = sizeof(CV_TABELLE) / sizeof(CV_TABELLE[0]);
 static uint8_t     cvWerte[CV_ANZAHL];   // RAM-Kopie, damit Lesen schnell ist
 static Preferences prefs;
 static bool neustart = false;
+static uint8_t funkAnforderung = 0;
 
 bool NeustartAngefordert()
 {
@@ -99,6 +100,18 @@ void CVSetup()
     }
 }
 
+uint16_t CVNummer(int index)
+{
+    return (index >= 0 && index < CV_ANZAHL) ? CV_TABELLE[index].nr : 0;
+}
+
+uint8_t FunkAnforderung()
+{
+    uint8_t k = funkAnforderung;
+    funkAnforderung = 0;
+    return k;
+}
+
 bool CVGueltig(uint16_t cv)
 {
     return Suche(cv) >= 0;
@@ -129,6 +142,13 @@ bool CVSchreiben(uint16_t cv, uint8_t wert)
     {
         if (wert == 8) { CVWerkseinstellung(); return true; }
         return wert == DECODER_HERSTELLER;
+    }
+
+    if (cv == CV_FUNK_JETZT)            // Funk vorübergehend einschalten, Wert = Kanal
+    {
+        if (wert < 1 || wert > 13) return false;
+        funkAnforderung = wert;
+        return true;
     }
 
     if (cv == CV_UPDATE)                // CV99 = 42: beim nächsten Start nicht fahren, sondern per WLAN aktualisieren
