@@ -4,6 +4,7 @@
 #include "FunkEmpfang.h"
 #include "Defines.h"
 #include "CV.h"
+#include "Reichweite.h"
 #include "Decoder.h"
 
 static QueueHandle_t warteschlange = nullptr;
@@ -54,6 +55,7 @@ static void Start(uint8_t kanal)
         anfragen = xQueueCreate(2, sizeof(Anfrage));
     }
     WiFi.mode(WIFI_STA);
+    ReichweiteProtokoll();
     esp_wifi_set_channel(kanal, WIFI_SECOND_CHAN_NONE);
     esp_wifi_set_ps(WIFI_PS_NONE);                          // sonst werden Broadcasts verpasst
     if (esp_now_init() != ESP_OK) return;
@@ -62,6 +64,7 @@ static void Start(uint8_t kanal)
     memcpy(peer.peer_addr, ALLE, 6);
     peer.ifidx = WIFI_IF_STA;
     esp_now_add_peer(&peer);
+    ReichweiteRate(ALLE);
     laeuft = true;
     kanalJetzt = kanal;
 }
